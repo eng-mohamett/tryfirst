@@ -155,8 +155,7 @@ html[data-theme="dark"] body{background:var(--canvas);color:var(--ink)}
 .dark .splash-tagline{color:#F3F7FA}
 .dark .splash-subtitle,.dark .splash-version{color:#9DBDAB}
 .dark .splash-loader{background:#294052}
-.dark .splash-logo img{filter:brightness(0) invert(1)}
-.dark .login-brand img{filter:brightness(0) invert(1)}
+
 @keyframes tf-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes tf-logo-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 @keyframes tf-loading{0%{transform:translateX(-120%)}100%{transform:translateX(260%)}}
