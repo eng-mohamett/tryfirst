@@ -135,3 +135,29 @@ html[data-theme="dark"] body{background:var(--canvas);color:var(--ink)}
 .dark-auth .auth-card .border-slate-100{border-color:#294052}
 .dark-auth .auth-card .pill{background:#173D2B;color:#65DB91}
 .dark-auth .auth-card .field{background:#102233;color:#F3F7FA;border-color:#355064}
+
+/* TryFirst branded launch screen */
+.splash-screen{min-height:100svh;width:100%;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#E5F8EC 0%,rgba(229,248,236,.4) 32%,transparent 65%),linear-gradient(145deg,#FBFDFC 0%,#F3F8F5 100%);color:#0B1F3B}
+.splash-screen:before,.splash-screen:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.splash-screen:before{width:380px;height:380px;border:1px solid rgba(25,185,106,.10);top:-210px;right:-120px}
+.splash-screen:after{width:480px;height:480px;border:1px solid rgba(25,185,106,.09);bottom:-300px;left:-180px}
+.splash-content{width:min(430px,88vw);display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;z-index:1;animation:tf-rise .75s cubic-bezier(.2,.75,.25,1) both}
+.splash-logo{width:min(350px,82vw);padding:16px 0;animation:tf-logo-in .9s cubic-bezier(.16,1,.3,1) both}
+.splash-logo img{display:block;width:100%;height:auto}
+.splash-tagline{font-size:14px;font-weight:750;letter-spacing:-.025em;margin-top:19px;color:#0B1F3B}
+.splash-subtitle{font-size:12px;color:#638174;margin-top:9px;font-weight:650;letter-spacing:.06em}
+.splash-loader{width:54px;height:4px;border-radius:20px;background:#DCEDE3;overflow:hidden;margin-top:35px}
+.splash-loader span{display:block;width:40%;height:100%;border-radius:20px;background:#19B96A;animation:tf-loading 1.1s ease-in-out infinite}
+.splash-version{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));font-size:9px;font-weight:800;letter-spacing:.28em;color:#91AA9B}
+.login-brand{width:min(245px,75%);margin:0 auto}
+.login-brand img{display:block;width:100%;height:auto}
+.dark.splash-screen{background:radial-gradient(ellipse at 50% 43%,#153E2B 0%,rgba(21,62,43,.45) 34%,transparent 68%),linear-gradient(145deg,#0B1724 0%,#102536 100%);color:#F3F7FA}
+.dark .splash-tagline{color:#F3F7FA}
+.dark .splash-subtitle,.dark .splash-version{color:#9DBDAB}
+.dark .splash-loader{background:#294052}
+.dark .splash-logo img{filter:brightness(0) invert(1)}
+.dark .login-brand img{filter:brightness(0) invert(1)}
+@keyframes tf-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tf-logo-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes tf-loading{0%{transform:translateX(-120%)}100%{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){.splash-content,.splash-logo{animation:none}.splash-loader span{animation:none;width:100%}}
