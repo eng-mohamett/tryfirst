@@ -124,7 +124,7 @@ button:disabled { cursor:not-allowed; opacity:.55; }
 }
 
 /* App-owned theme and touch behavior */
-html,body{overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+html,body{overscroll-behavior-x:none;touch-action:pan-y}
 button,a,[role="button"]{touch-action:manipulation}
 html[data-theme="dark"]{color-scheme:dark;--canvas:#0B1724;--surface:#13283A;--ink:#F3F7FA;--muted:#A9BAC8;--line:#294052}
 html[data-theme="dark"] body{background:var(--canvas);color:var(--ink)}
