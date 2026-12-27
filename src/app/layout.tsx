@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "TryFirst — One Small Life Experiment at a Time",
-  description: "Tijaabi isbeddello yaryar. La soco horumarkaaga. Baro waxa adiga kuu shaqeeya.",
+  description: "Try small changes. Track your progress. Learn what works for you.",
   applicationName: "TryFirst",
   icons: { icon: "/icon.svg" }
 };
@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="so" suppressHydrationWarning><body>{children}</body></html>;
+  return <html lang="en" suppressHydrationWarning><body>{children}</body></html>;
 }
