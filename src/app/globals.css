@@ -9,7 +9,7 @@ body { margin:0; background:var(--canvas); color:var(--ink); font-family: "Plus 
 button,input,textarea,select { font:inherit; }
 button { cursor:pointer; }
 button:disabled { cursor:not-allowed; opacity:.55; }
-.app-shell { min-height:100vh; }
+.app-shell { min-height:100vh; background:var(--canvas); color:var(--ink); }
 .sidebar { width:248px; position:fixed; inset:0 auto 0 0; background:#fff; border-right:1px solid var(--line); padding:28px 18px; display:flex; flex-direction:column; z-index:20; }
 .main-wrap { margin-left:248px; min-height:100vh; }
 .topbar { height:82px; padding:0 42px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); background:rgba(255,255,255,.78); backdrop-filter:blur(14px); position:sticky; top:0; z-index:10; }
