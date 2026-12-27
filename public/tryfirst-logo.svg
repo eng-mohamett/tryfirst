@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 150" role="img" aria-labelledby="title desc">
+<title id="title">TryFirst</title><desc id="desc">TryFirst green and navy symbol with wordmark</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#28D477"/><stop offset="1" stop-color="#0D9855"/></linearGradient></defs>
+<g transform="translate(12 8)">
+<path d="M18 34 Q14 18 32 15 L98 7 Q110 5 119 14 L161 49 Q176 62 161 77 L137 99 Q127 108 116 98 L101 85 L124 65 L93 39 L34 47 Q21 48 18 34Z" fill="#0B1F3B"/>
+<path d="M18 34 Q14 18 32 15 L98 7 Q110 5 119 14 L134 27 L112 48 L94 35 L35 43 Q21 45 18 34Z" fill="url(#g)"/>
+<path d="M70 57 L53 127 Q50 139 62 141 L75 143 Q86 145 90 133 L108 63Z" fill="#0B1F3B"/>
+<circle cx="139" cy="112" r="25" fill="#19B96A" stroke="#fff" stroke-width="5"/>
+<path d="M127 112 L136 121 L153 101" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="205" y="98" font-family="Plus Jakarta Sans,Inter,Arial,sans-serif" font-size="83" font-weight="800" letter-spacing="-5" fill="#0B1F3B">Try<tspan fill="#19B96A">First</tspan></text>
+</svg>
