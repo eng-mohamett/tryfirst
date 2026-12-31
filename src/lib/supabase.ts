@@ -14,7 +14,7 @@ export function getSupabase() {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 
   if (!rawUrl || !key) {
-    configurationError = "Supabase configuration is incomplete. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in Netlify, then redeploy.";
+    configurationError = "Supabase configuration is incomplete. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in your hosting environment, then redeploy.";
     return null;
   }
 
@@ -22,7 +22,7 @@ export function getSupabase() {
   try {
     url = new URL(rawUrl);
   } catch {
-    configurationError = "Supabase URL is invalid. Check NEXT_PUBLIC_SUPABASE_URL in Netlify.";
+    configurationError = "Supabase URL is invalid. Check NEXT_PUBLIC_SUPABASE_URL in your hosting environment.";
     return null;
   }
 
