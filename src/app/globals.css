@@ -220,16 +220,16 @@ html[data-theme="dark"] body{background:var(--canvas);color:var(--ink)}
 }
 
 
-/* Mobile home typography only. Keep the original page width, spacing and card sizes. */
+/* Mobile homepage: slightly smaller typography only; layout and cards stay unchanged. */
 @media (max-width:680px){
   .home-content{zoom:1;width:auto;margin:0 auto}
-  .home-content .home-greeting{font-size:clamp(23px,6vw,27px)}
-  .home-content .home-user-name{font-size:clamp(32px,8vw,38px)}
-  .home-content .home-date{font-size:15px}
-  .home-content .daily-hero .text-lg{font-size:17px}
-  .home-content .daily-hero .hero-number{font-size:76px}
-  .home-content .stat-tile strong{font-size:32px}
-  .home-content .stat-tile span{font-size:12px}
+  .home-content .home-greeting{font-size:16px}
+  .home-content .home-user-name{font-size:27px}
+  .home-content .home-date{font-size:13px}
+  .home-content .daily-hero .text-lg{font-size:16px}
+  .home-content .daily-hero .hero-number{font-size:68px}
+  .home-content .stat-tile strong{font-size:29px}
+  .home-content .stat-tile span{font-size:11px}
   .home-content .task-row b{font-size:13px}
   .home-content .task-row span{font-size:11px}
 }
