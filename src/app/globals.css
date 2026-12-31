@@ -220,24 +220,21 @@ html[data-theme="dark"] body{background:var(--canvas);color:var(--ink)}
 }
 
 
-/* Mobile home: compact viewport presentation matching the requested zoomed-out reference. */
+/* Mobile home typography only: preserve the original responsive layout and card dimensions. */
 @media (max-width:680px){
-  /* Keep the available screen width while rendering the home content at a
-     slightly smaller visual scale, similar to the user's reference image. */
-  .home-content{
-    zoom:.86;
-    width:116.28%;
-    max-width:none;
-    margin-left:-8.14%;
-    margin-right:0;
-    padding-top:18px;
-    padding-bottom:108px;
-  }
-  .home-content .daily-hero{padding:18px;border-radius:24px}
-  .home-content .hero-icon{width:44px;height:44px}
-  .home-content .hero-number{font-size:64px}
-  .home-content .hero-check{height:54px;border-radius:16px}
-  .home-content .stat-tile{padding:12px 10px;border-radius:18px}
-  .home-content .stat-tile strong{font-size:29px}
-  .home-content .task-row{padding:11px;border-radius:16px}
+  .home-content{zoom:1;width:auto;max-width:none;margin-left:auto;margin-right:auto;padding-top:18px;padding-bottom:108px}
+  .home-content .daily-hero{padding:28px 22px;border-radius:28px}
+  .home-content .hero-icon{width:56px;height:56px}
+  .home-content .hero-number{font-size:76px}
+  .home-content .hero-check{height:58px;border-radius:18px}
+  .home-content .stat-tile{padding:16px 12px;border-radius:20px}
+  .home-content .stat-tile strong{font-size:32px}
+  .home-content .task-row{padding:14px;border-radius:18px}
+  .home-content .home-greeting{font-size:clamp(23px,6vw,27px)}
+  .home-content .home-user-name{font-size:clamp(32px,8vw,38px)}
+  .home-content .home-date{font-size:15px}
+  .home-content .daily-hero .text-lg{font-size:17px}
+  .home-content .stat-tile span{font-size:12px}
+  .home-content .task-row b{font-size:13px}
+  .home-content .task-row span{font-size:11px}
 }
