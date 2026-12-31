@@ -189,3 +189,32 @@ html[data-theme="dark"] body{background:var(--canvas);color:var(--ink)}
 @media(max-width:380px) {
   .topbar-brand { width:112px; }
 }
+
+
+/* Responsive desktop navigation: persistent side rail above tablet width. */
+.desktop-nav{display:none}
+@media(min-width:681px){
+  .desktop-nav{
+    display:flex;position:fixed;z-index:35;left:0;top:68px;bottom:0;width:224px;
+    flex-direction:column;gap:8px;padding:26px 15px;
+    background:var(--surface);border-right:1px solid var(--line);
+  }
+  .desktop-nav-item{
+    display:flex;align-items:center;gap:13px;width:100%;min-height:48px;
+    padding:0 15px;border:0;border-radius:13px;background:transparent;
+    color:#778B82;font-size:14px;font-weight:700;text-align:left;transition:background .18s,color .18s;
+  }
+  .desktop-nav-item:hover{background:#F1F8F3;color:#13834B}
+  .desktop-nav-item.active{background:#E8F7EF;color:#13834B}
+  .dark .desktop-nav-item{color:#A9BAC8}
+  .dark .desktop-nav-item:hover{background:#1B354A;color:#8CE5AD}
+  .dark .desktop-nav-item.active{background:#173D2B;color:#8CE5AD}
+  .home-content{
+    width:min(860px,calc(100% - 280px));max-width:860px;
+    margin-left:248px;margin-right:auto;padding-bottom:60px;
+  }
+}
+@media(max-width:680px){
+  .desktop-nav{display:none}
+  .home-content{width:auto;margin:0 auto}
+}
