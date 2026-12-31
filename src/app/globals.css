@@ -230,3 +230,33 @@ html[data-theme="dark"] body{background:var(--canvas);color:var(--ink)}
   input, select, textarea, .field { font-size:16px !important; }
   input[type="date"], input[type="email"], input[type="password"], input[type="text"], select, textarea { font-size:16px !important; }
 }
+
+
+/* Prevent iOS Safari focus auto-zoom on every form field. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (max-width: 680px) {
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  input,
+  textarea,
+  select,
+  .field,
+  input::placeholder,
+  textarea::placeholder {
+    font-size: 16px !important;
+    line-height: 1.35;
+  }
+  input,
+  textarea,
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    zoom: 1;
+  }
+}
