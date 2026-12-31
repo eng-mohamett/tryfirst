@@ -30,7 +30,7 @@ button:disabled { cursor:not-allowed; opacity:.55; }
 .btn-ghost { color:#627586; background:transparent; }
 .btn-danger { background:#FFF1F1; color:#C23D3D; }
 .field { width:100%; border:1px solid #DCE7E1; border-radius:11px; background:#fff; padding:11px 13px; color:var(--ink); outline:none; font-size:13px; transition:.15s; }
-@media (max-width:680px) { .field { font-size:16px; } }
+@media (max-width:680px) { .field { font-size:16px !important; } input, select, textarea { font-size:16px !important; } }
 .field:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(34,197,94,.13); }
 .field::placeholder { color:#9AABB5; }
 .label { display:block; margin-bottom:7px; color:#42586A; font-size:12px; font-weight:700; }
@@ -223,4 +223,10 @@ html[data-theme="dark"] body{background:var(--canvas);color:var(--ink)}
 @media(max-width:680px){
   .desktop-nav{display:none}
   .home-content{width:auto;margin:0 auto}
+}
+
+/* iOS Safari: prevent input focus zoom; never auto-focus form controls. */
+@media (max-width:680px) {
+  input, select, textarea, .field { font-size:16px !important; }
+  input[type="date"], input[type="email"], input[type="password"], input[type="text"], select, textarea { font-size:16px !important; }
 }
