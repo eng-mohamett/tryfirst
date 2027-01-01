@@ -130,8 +130,14 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     if (!editing || typeof window === "undefined" || !window.visualViewport) { setKeyboardInset(0); return; }
     const viewport = window.visualViewport;
     const update = () => {
-      const inset = Math.max(0, window.innerHeight - (viewport.height + viewport.offsetTop));
+      // iOS Safari's visual viewport already moves when the keyboard opens.
+      // Position the toolbar from the visual viewport's actual bottom edge;
+      // do not add the keyboard height a second time to a fixed bottom offset.
+      const inset = Math.max(0, window.innerHeight - viewport.height);
       setKeyboardInset(inset > 100 ? inset : 0);
+      const toolbarHeight = 82;
+      const top = Math.max(0, viewport.offsetTop + viewport.height - toolbarHeight - 12);
+      document.documentElement.style.setProperty("--notes-toolbar-top", `${top}px`);
     };
     update();
     viewport.addEventListener("resize", update);
