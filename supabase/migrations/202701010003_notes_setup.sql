@@ -1,3 +1,14 @@
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
 -- Idempotently ensure Notes is available on the connected TryFirst Supabase project.
 create table if not exists public.notes (
   id uuid primary key default gen_random_uuid(),
