@@ -112,10 +112,11 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     if (editing && editorRef.current) editorRef.current.innerHTML = html;
   }, [editing, current?.id]);
 
-  const beginNew = () => { savedRangeRef.current = null; setSelectedFontSize(null); setFormatState({ bold: false, underline: false, ul: false, ol: false }); setCurrent(null); setTitle(""); setHtml(""); setEditing(true); setMenuOpen(false); };
-  const openNote = (note: Note) => { setCurrent(note); setTitle(note.title); setHtml(note.content_html || ""); setEditing(false); setMenuOpen(false); };
-  const editNote = () => { if (!current) return; savedRangeRef.current = null; setSelectedFontSize(null); setFormatState({ bold: false, underline: false, ul: false, ol: false }); setHtml(current.content_html || ""); setTitle(current.title); setEditing(true); setMenuOpen(false); };
-  const cancel = () => { setEditing(false); setCurrent(null); setMenuOpen(false); };
+  const resetToolbar = () => { savedRangeRef.current = null; setSelectedFontSize(null); setFormatState({ bold: false, underline: false, ul: false, ol: false }); };
+  const beginNew = () => { resetToolbar(); setCurrent(null); setTitle(""); setHtml(""); setEditing(true); setMenuOpen(false); };
+  const openNote = (note: Note) => { resetToolbar(); setCurrent(note); setTitle(note.title); setHtml(note.content_html || ""); setEditing(false); setMenuOpen(false); };
+  const editNote = () => { if (!current) return; resetToolbar(); setHtml(current.content_html || ""); setTitle(current.title); setEditing(true); setMenuOpen(false); };
+  const cancel = () => { resetToolbar(); setEditing(false); setCurrent(null); setMenuOpen(false); };
   const save = async () => {
     if (!supabase || busy) return;
     const cleanTitle = title.trim() || (so ? "Qoraal aan cinwaan lahayn" : "Untitled Note");
@@ -135,7 +136,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
         notesCache.set(userId, updated);
         setNotes(updated);
       }
-      savedRangeRef.current = null; setSelectedFontSize(null); setFormatState({ bold: false, underline: false, ul: false, ol: false }); setCurrent(saved); setTitle(saved.title); setHtml(saved.content_html); setEditing(false);
+      resetToolbar(); setCurrent(saved); setTitle(saved.title); setHtml(saved.content_html); setEditing(false);
       await load();
     }
     setBusy(false);
