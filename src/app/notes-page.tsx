@@ -17,12 +17,18 @@ function safeHtml(input: string) {
       if (child.nodeType === Node.ELEMENT_NODE) {
         const el = child as HTMLElement;
         if (!allowed.has(el.tagName)) {
-          el.replaceWith(...[...el.childNodes]);
+          clean(el);
+          const parent = el.parentNode;
+          if (parent) {
+            while (el.firstChild) parent.insertBefore(el.firstChild, el);
+            parent.removeChild(el);
+          }
           return;
         }
         [...el.attributes].forEach(attr => {
           if (el.tagName === "SPAN" && attr.name === "style" && /^color:\s*(#[0-9a-f]{3,8}|rgb\([\d\s,%]+\))\s*;?$/i.test(attr.value)) return;
           if (el.tagName === "FONT" && attr.name === "color" && /^#[0-9a-f]{3,8}$/i.test(attr.value)) return;
+          if (el.tagName === "FONT" && attr.name === "size" && /^[1-7]$/.test(attr.value)) return;
           el.removeAttribute(attr.name);
         });
         clean(el);
