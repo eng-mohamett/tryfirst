@@ -138,7 +138,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
       // Place the toolbar at the lower edge of the visual viewport.
       // On iPhone Safari the native keyboard accessory area sits immediately
       // below this edge, so a full toolbar-height offset creates a visible gap.
-      const top = Math.max(0, viewport.offsetTop + viewport.height - 42);
+      const top = Math.max(0, viewport.offsetTop + viewport.height - 48);
       document.documentElement.style.setProperty("--notes-toolbar-top", `${top}px`);
     };
     update();
