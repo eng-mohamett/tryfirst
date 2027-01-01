@@ -372,6 +372,6 @@ html {
  .notes-rich-editor{min-height:calc(100dvh - 300px);font-size:17px;padding-bottom:120px}
  .notes-edit-footer{padding-bottom:100px}
  .app-shell:has(.notes-toolbar) .mobile-nav{display:none}
- .notes-toolbar{bottom:calc(16px + env(safe-area-inset-bottom));width:calc(100% - 30px);border-radius:22px}
+ .notes-toolbar{bottom:calc(var(--notes-keyboard-inset, 0px) + 16px + env(safe-area-inset-bottom));width:calc(100% - 30px);border-radius:22px}
  .notes-toolbar-scroll{gap:6px}
 }
