@@ -457,3 +457,27 @@ html {
   .notes-rich-editor { padding-bottom: calc(118px + var(--notes-keyboard-inset, 0px)); }
   .notes-toolbar { position: fixed; }
 }
+
+
+/* iOS Notes editor: anchor the toolbar to the visual viewport, not the
+   layout viewport. This prevents it jumping above the keyboard while the
+   document scrolls and avoids counting the keyboard inset twice. */
+.notes-toolbar {
+  top: var(--notes-toolbar-top, calc(100dvh - 94px));
+  bottom: auto !important;
+  transition: none !important;
+}
+.notes-rich-editor {
+  padding-bottom: 140px !important;
+  scroll-padding-bottom: 140px;
+}
+@media (max-width: 680px) {
+  .notes-toolbar {
+    top: var(--notes-toolbar-top, calc(100dvh - 94px));
+    bottom: auto !important;
+  }
+  .notes-rich-editor {
+    padding-bottom: 150px !important;
+    scroll-padding-bottom: 150px;
+  }
+}
