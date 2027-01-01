@@ -105,7 +105,10 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     document.addEventListener("selectionchange", update);
     return () => document.removeEventListener("selectionchange", update);
   }, [editing]);
-  const captureEditorSelection = (_event: ReactPointerEvent | ReactMouseEvent) => {
+  const captureEditorSelection = (event: ReactPointerEvent | ReactMouseEvent) => {
+    // Keep focus in the contentEditable. On iOS, letting the toolbar button
+    // take focus loses the caret and makes repeated toggles unreliable.
+    event.preventDefault();
     const selection = window.getSelection();
     if (selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) {
       savedRangeRef.current = selection.getRangeAt(0).cloneRange();
@@ -114,8 +117,10 @@ export default function NotesPage({ userId, lang, dark }: Props) {
   const command = (name: string, value?: string) => {
     const editor = editorRef.current;
     if (!editor) return;
-    // Restore the last editor selection without focusing the editor (which would open iOS keyboard).
     const selection = window.getSelection();
+    // Restore focus and the exact caret/range before executing the command.
+    // preventScroll avoids the iPhone page jumping when a toolbar control is tapped.
+    editor.focus({ preventScroll: true });
     if (savedRangeRef.current && editor.contains(savedRangeRef.current.startContainer)) {
       selection?.removeAllRanges();
       selection?.addRange(savedRangeRef.current);
@@ -123,7 +128,9 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     document.execCommand(name, false, value);
     setHtml(editor.innerHTML);
     const nextSelection = window.getSelection();
-    if (nextSelection?.rangeCount && editor.contains(nextSelection.anchorNode)) savedRangeRef.current = nextSelection.getRangeAt(0).cloneRange();
+    if (nextSelection?.rangeCount && editor.contains(nextSelection.anchorNode)) {
+      savedRangeRef.current = nextSelection.getRangeAt(0).cloneRange();
+    }
     syncFormatState();
   };
   useEffect(() => {
@@ -167,11 +174,11 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     <button onPointerDown={captureEditorSelection} onClick={() => { command("fontSize", "3"); setSelectedFontSize("3"); }} aria-pressed={selectedFontSize === "3"} className={`notes-size-button${selectedFontSize === "3" ? " is-active" : ""}`} aria-label="Font size A1">A1</button>
     <button onPointerDown={captureEditorSelection} onClick={() => { command("fontSize", "4"); setSelectedFontSize("4"); }} aria-pressed={selectedFontSize === "4"} className={`notes-size-button${selectedFontSize === "4" ? " is-active" : ""}`} aria-label="Font size A2">A2</button>
     <button onPointerDown={captureEditorSelection} onClick={() => { command("fontSize", "5"); setSelectedFontSize("5"); }} aria-pressed={selectedFontSize === "5"} className={`notes-size-button${selectedFontSize === "5" ? " is-active" : ""}`} aria-label="Font size A3">A3</button>
-    <button className={formatState.bold ? "is-active" : ""} aria-pressed={formatState.bold} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("bold")} aria-label="Bold"><Bold size={19}/></button>
-    <button className={formatState.underline ? "is-active" : ""} aria-pressed={formatState.underline} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("underline")} aria-label="Underline"><Underline size={18}/></button>
-    <button className={formatState.ul ? "is-active" : ""} aria-pressed={formatState.ul} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("insertUnorderedList")} aria-label="Bulleted list"><List size={19}/></button>
-    <button className={formatState.ol ? "is-active" : ""} aria-pressed={formatState.ol} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("insertOrderedList")} aria-label="Numbered list"><ListOrdered size={19}/></button>
-    <button onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("insertHorizontalRule")} aria-label="Insert line"><span className="notes-line-icon">—</span></button>
+    <button className={formatState.bold ? "is-active" : ""} aria-pressed={formatState.bold} onPointerDown={captureEditorSelection} onClick={() => command("bold")} aria-label="Bold"><Bold size={19}/></button>
+    <button className={formatState.underline ? "is-active" : ""} aria-pressed={formatState.underline} onPointerDown={captureEditorSelection} onClick={() => command("underline")} aria-label="Underline"><Underline size={18}/></button>
+    <button className={formatState.ul ? "is-active" : ""} aria-pressed={formatState.ul} onPointerDown={captureEditorSelection} onClick={() => command("insertUnorderedList")} aria-label="Bulleted list"><List size={19}/></button>
+    <button className={formatState.ol ? "is-active" : ""} aria-pressed={formatState.ol} onPointerDown={captureEditorSelection} onClick={() => command("insertOrderedList")} aria-label="Numbered list"><ListOrdered size={19}/></button>
+    <button onPointerDown={captureEditorSelection} onClick={() => command("insertHorizontalRule")} aria-label="Insert line"><span className="notes-line-icon">—</span></button>
   </div>
 </div>
       , document.body) : null}
