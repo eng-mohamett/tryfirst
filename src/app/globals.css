@@ -435,3 +435,17 @@ html {
 }
 .notes-list-item > span { font-size: 14px; }
 .notes-rich-editor, .notes-rendered-content { font-size: 19px; }
+
+
+/* Final Notes layout: clean title/date list and matching editor/reader typography. */
+.notes-list-item { gap: 8px; }
+.notes-list-item > b { font-size: 19px; line-height: 1.35; }
+.notes-list-item > span { font-size: 14px; line-height: 1.4; }
+.notes-rich-editor,
+.notes-rendered-content { font-size: 19px; line-height: 1.65; }
+.notes-toolbar button.notes-size-button.is-active {
+  background: #22C55E;
+  border-color: #22C55E;
+  color: #052B18;
+  box-shadow: 0 2px 8px rgba(34,197,94,.25);
+}
