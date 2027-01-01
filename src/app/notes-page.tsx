@@ -154,15 +154,8 @@ export default function NotesPage({ userId, lang, dark }: Props) {
       await load();
     }
   };
-  const syncFormatState = () => {
-    if (!toolbarInteractionRef.current) return;
-    setFormatState({ bold: document.queryCommandState("bold"), underline: document.queryCommandState("underline"), ul: document.queryCommandState("insertUnorderedList"), ol: document.queryCommandState("insertOrderedList") });
-  };
-  useEffect(() => {
-    const update = () => { if (editing && editorRef.current && document.activeElement === editorRef.current) syncFormatState(); };
-    document.addEventListener("selectionchange", update);
-    return () => document.removeEventListener("selectionchange", update);
-  }, [editing]);
+  // Toolbar active states follow explicit toolbar taps, not the inherited
+  // formatting at the editor caret. This keeps every control closed on entry.
   const captureEditorSelection = (event: ReactPointerEvent | ReactMouseEvent) => {
     // Keep focus in the contentEditable. On iOS, letting the toolbar button
     // take focus loses the caret and makes repeated toggles unreliable.
@@ -190,15 +183,15 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     // and each command operates only on the restored caret/selection.
     toolbarInteractionRef.current = true;
     document.execCommand(name, false, value);
+    if (name === "bold") setFormatState(s => ({ ...s, bold: !s.bold }));
+    if (name === "underline") setFormatState(s => ({ ...s, underline: !s.underline }));
+    if (name === "insertUnorderedList") setFormatState(s => ({ ...s, ul: !s.ul, ol: false }));
+    if (name === "insertOrderedList") setFormatState(s => ({ ...s, ol: !s.ol, ul: false }));
     const nextSelection = window.getSelection();
     if (nextSelection?.rangeCount && editor.contains(nextSelection.anchorNode)) {
       savedRangeRef.current = nextSelection.getRangeAt(0).cloneRange();
     }
-    const nextHtml = editor.innerHTML;
-    setHtml(nextHtml);
-    requestAnimationFrame(() => {
-      if (editorRef.current === editor) syncFormatState();
-    });
+    setHtml(editor.innerHTML);
   };
   useEffect(() => {
     if (!editing || typeof window === "undefined" || !window.visualViewport) { setKeyboardInset(0); return; }
@@ -247,7 +240,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
         </div>
       </div>
       <input className="notes-title-input" value={title} onChange={e => setTitle(e.target.value)} placeholder={so ? "Cinwaanka" : "Title"} maxLength={160}/>
-      <div ref={editorRef} className="notes-rich-editor" style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => { toolbarInteractionRef.current = true; setHtml(editorRef.current?.innerHTML || ""); syncFormatState(); }} onPointerUp={() => { toolbarInteractionRef.current = true; syncFormatState(); }} onMouseUp={syncFormatState} />
+      <div ref={editorRef} className="notes-rich-editor" style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => setHtml(editorRef.current?.innerHTML || "")} />
       {typeof document !== "undefined" ? createPortal(
 <div className={`notes-toolbar${keyboardInset > 0 ? " keyboard-open" : ""}`} style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} role="toolbar" aria-label="Text formatting">
   <div className="notes-toolbar-scroll">
