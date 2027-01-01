@@ -117,21 +117,29 @@ export default function NotesPage({ userId, lang, dark }: Props) {
   const command = (name: string, value?: string) => {
     const editor = editorRef.current;
     if (!editor) return;
-    const selection = window.getSelection();
-    // Restore focus and the exact caret/range before executing the command.
-    // preventScroll avoids the iPhone page jumping when a toolbar control is tapped.
+
+    // iOS Safari drops the caret when a toolbar control receives a tap.
+    // Re-focus the editor first, then restore the exact saved range.
     editor.focus({ preventScroll: true });
-    if (savedRangeRef.current && editor.contains(savedRangeRef.current.startContainer)) {
-      selection?.removeAllRanges();
-      selection?.addRange(savedRangeRef.current);
+    const selection = window.getSelection();
+    const saved = savedRangeRef.current;
+    if (selection && saved && editor.contains(saved.startContainer) && editor.contains(saved.endContainer)) {
+      selection.removeAllRanges();
+      selection.addRange(saved);
     }
+
+    // Keep formatting commands isolated: font-size must never toggle bold,
+    // and each command operates only on the restored caret/selection.
     document.execCommand(name, false, value);
-    setHtml(editor.innerHTML);
     const nextSelection = window.getSelection();
     if (nextSelection?.rangeCount && editor.contains(nextSelection.anchorNode)) {
       savedRangeRef.current = nextSelection.getRangeAt(0).cloneRange();
     }
-    syncFormatState();
+    const nextHtml = editor.innerHTML;
+    setHtml(nextHtml);
+    requestAnimationFrame(() => {
+      if (editorRef.current === editor) syncFormatState();
+    });
   };
   useEffect(() => {
     if (!editing || typeof window === "undefined" || !window.visualViewport) { setKeyboardInset(0); return; }
