@@ -13,22 +13,16 @@ function safeHtml(input: string) {
   const doc = new DOMParser().parseFromString(input, "text/html");
   const allowed = new Set(["P", "DIV", "BR", "B", "STRONG", "I", "EM", "U", "UL", "OL", "LI", "SPAN", "FONT", "HR"]);
   const clean = (node: Node) => {
-    [...node.childNodes].forEach(child => {
+    Array.from(node.childNodes).forEach(child => {
       if (child.nodeType === Node.ELEMENT_NODE) {
         const el = child as HTMLElement;
         if (!allowed.has(el.tagName)) {
-          clean(el);
-          const parent = el.parentNode;
-          if (parent) {
-            while (el.firstChild) parent.insertBefore(el.firstChild, el);
-            parent.removeChild(el);
-          }
+          el.replaceWith(...[...el.childNodes]);
           return;
         }
-        [...el.attributes].forEach(attr => {
+        Array.from(el.attributes).forEach(attr => {
           if (el.tagName === "SPAN" && attr.name === "style" && /^color:\s*(#[0-9a-f]{3,8}|rgb\([\d\s,%]+\))\s*;?$/i.test(attr.value)) return;
           if (el.tagName === "FONT" && attr.name === "color" && /^#[0-9a-f]{3,8}$/i.test(attr.value)) return;
-          if (el.tagName === "FONT" && attr.name === "size" && /^[1-7]$/.test(attr.value)) return;
           el.removeAttribute(attr.name);
         });
         clean(el);
