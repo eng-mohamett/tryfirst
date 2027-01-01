@@ -135,8 +135,10 @@ export default function NotesPage({ userId, lang, dark }: Props) {
       // do not add the keyboard height a second time to a fixed bottom offset.
       const inset = Math.max(0, window.innerHeight - viewport.height);
       setKeyboardInset(inset > 100 ? inset : 0);
-      const toolbarHeight = 82;
-      const top = Math.max(0, viewport.offsetTop + viewport.height - toolbarHeight - 12);
+      // Place the toolbar at the lower edge of the visual viewport.
+      // On iPhone Safari the native keyboard accessory area sits immediately
+      // below this edge, so a full toolbar-height offset creates a visible gap.
+      const top = Math.max(0, viewport.offsetTop + viewport.height - 16);
       document.documentElement.style.setProperty("--notes-toolbar-top", `${top}px`);
     };
     update();
