@@ -144,23 +144,37 @@ export default function NotesPage({ userId, lang, dark }: Props) {
   useEffect(() => {
     if (!editing || typeof window === "undefined" || !window.visualViewport) { setKeyboardInset(0); return; }
     const viewport = window.visualViewport;
+    let frame = 0;
+    let lastInset = -1;
+    let lastTop = -1;
     const update = () => {
-      // iOS Safari's visual viewport already moves when the keyboard opens.
-      // Position the toolbar from the visual viewport's actual bottom edge;
-      // do not add the keyboard height a second time to a fixed bottom offset.
-      const inset = Math.max(0, window.innerHeight - viewport.height);
-      setKeyboardInset(inset > 100 ? inset : 0);
-      // Place the toolbar at the lower edge of the visual viewport.
-      // On iPhone Safari the native keyboard accessory area sits immediately
-      // below this edge, so a full toolbar-height offset creates a visible gap.
-      const top = Math.max(0, viewport.offsetTop + viewport.height - 54);
-      document.documentElement.style.setProperty("--notes-toolbar-top", `${top}px`);
+      // Coalesce viewport events to one lightweight update per animation frame.
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const inset = Math.max(0, window.innerHeight - viewport.height);
+        const nextInset = inset > 100 ? inset : 0;
+        if (Math.abs(nextInset - lastInset) > 1) {
+          lastInset = nextInset;
+          setKeyboardInset(nextInset);
+        }
+        const top = Math.max(0, viewport.offsetTop + viewport.height - 54);
+        if (Math.abs(top - lastTop) > 1) {
+          lastTop = top;
+          document.documentElement.style.setProperty("--notes-toolbar-top", `${top}px`);
+        }
+      });
     };
     update();
-    viewport.addEventListener("resize", update);
-    viewport.addEventListener("scroll", update);
-    window.addEventListener("resize", update);
-    return () => { viewport.removeEventListener("resize", update); viewport.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+    viewport.addEventListener("resize", update, { passive: true });
+    viewport.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, [editing]);
   const visible = notes.filter(n => n.title.toLowerCase().includes(search.toLowerCase()));
   const dateText = (value: string) => new Intl.DateTimeFormat(so ? "so" : "en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
