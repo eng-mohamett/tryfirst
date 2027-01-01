@@ -63,6 +63,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
   const [message, setMessage] = useState("");
   const editorRef = useRef<HTMLDivElement>(null);
   const savedRangeRef = useRef<Range | null>(null);
+  const toolbarInteractionRef = useRef(false);
 
   const load = useCallback(async () => {
     if (!supabase) { setMessage("Notes service is unavailable."); setLoading(false); return; }
@@ -112,7 +113,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     if (editing && editorRef.current) editorRef.current.innerHTML = html;
   }, [editing, current?.id]);
 
-  const resetToolbar = () => { savedRangeRef.current = null; setSelectedFontSize(null); setFormatState({ bold: false, underline: false, ul: false, ol: false }); };
+  const resetToolbar = () => { savedRangeRef.current = null; toolbarInteractionRef.current = false; setSelectedFontSize(null); setFormatState({ bold: false, underline: false, ul: false, ol: false }); };
   const beginNew = () => { resetToolbar(); setCurrent(null); setTitle(""); setHtml(""); setEditing(true); setMenuOpen(false); };
   const openNote = (note: Note) => { resetToolbar(); setCurrent(note); setTitle(note.title); setHtml(note.content_html || ""); setEditing(false); setMenuOpen(false); };
   const editNote = () => { if (!current) return; resetToolbar(); setHtml(current.content_html || ""); setTitle(current.title); setEditing(true); setMenuOpen(false); };
@@ -154,6 +155,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     }
   };
   const syncFormatState = () => {
+    if (!toolbarInteractionRef.current) return;
     setFormatState({ bold: document.queryCommandState("bold"), underline: document.queryCommandState("underline"), ul: document.queryCommandState("insertUnorderedList"), ol: document.queryCommandState("insertOrderedList") });
   };
   useEffect(() => {
@@ -186,6 +188,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
 
     // Keep formatting commands isolated: font-size must never toggle bold,
     // and each command operates only on the restored caret/selection.
+    toolbarInteractionRef.current = true;
     document.execCommand(name, false, value);
     const nextSelection = window.getSelection();
     if (nextSelection?.rangeCount && editor.contains(nextSelection.anchorNode)) {
@@ -244,7 +247,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
         </div>
       </div>
       <input className="notes-title-input" value={title} onChange={e => setTitle(e.target.value)} placeholder={so ? "Cinwaanka" : "Title"} maxLength={160}/>
-      <div ref={editorRef} className="notes-rich-editor" style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => { setHtml(editorRef.current?.innerHTML || ""); syncFormatState(); }} onMouseUp={syncFormatState} />
+      <div ref={editorRef} className="notes-rich-editor" style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => { toolbarInteractionRef.current = true; setHtml(editorRef.current?.innerHTML || ""); syncFormatState(); }} onPointerUp={() => { toolbarInteractionRef.current = true; syncFormatState(); }} onMouseUp={syncFormatState} />
       {typeof document !== "undefined" ? createPortal(
 <div className={`notes-toolbar${keyboardInset > 0 ? " keyboard-open" : ""}`} style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} role="toolbar" aria-label="Text formatting">
   <div className="notes-toolbar-scroll">
