@@ -449,3 +449,11 @@ html {
   color: #052B18;
   box-shadow: 0 2px 8px rgba(34,197,94,.25);
 }
+
+
+/* Keep the writing area scrollable above the keyboard-anchored toolbar. */
+.notes-rich-editor { padding-bottom: calc(112px + var(--notes-keyboard-inset, 0px)); scroll-margin-bottom: 120px; }
+@media (max-width: 680px) {
+  .notes-rich-editor { padding-bottom: calc(118px + var(--notes-keyboard-inset, 0px)); }
+  .notes-toolbar { position: fixed; }
+}
