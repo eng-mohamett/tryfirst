@@ -55,6 +55,8 @@ export default function NotesPage({ userId, lang, dark }: Props) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const editorRef = useRef<HTMLDivElement>(null);
+  const savedRangeRef = useRef<Range | null>(null);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   const load = useCallback(async () => {
     if (!supabase) { setMessage("Notes service is unavailable."); setLoading(false); return; }
@@ -134,11 +136,11 @@ export default function NotesPage({ userId, lang, dark }: Props) {
         </div>
       </div>
       <input className="notes-title-input" value={title} onChange={e => setTitle(e.target.value)} placeholder={so ? "Cinwaanka" : "Title"} maxLength={160}/>
-      <div ref={editorRef} className="notes-rich-editor" contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => { setHtml(editorRef.current?.innerHTML || ""); syncFormatState(); }} />
+      <div ref={editorRef} className="notes-rich-editor" contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onFocus={() => setKeyboardOpen(Boolean(window.visualViewport && window.innerHeight - window.visualViewport.height > 120))} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => { setHtml(editorRef.current?.innerHTML || ""); syncFormatState(); }} onMouseUp={syncFormatState} />
       <div className={`notes-toolbar${keyboardInset > 0 ? " keyboard-open" : ""}`} style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} role="toolbar" aria-label="Text formatting">
         <div className="notes-toolbar-scroll">
           <button onPointerDown={e => e.preventDefault()} onClick={() => setFontMenu(v => !v)} aria-label="Font size"><span className="notes-aa">Aa</span><ChevronDown size={13}/></button>
-          <button className={formatState.bold ? "is-active" : ""} aria-pressed={formatState.bold} onMouseDown={e => e.preventDefault()} onClick={() => command("bold")} aria-label="Bold"><Bold size={19}/></button>
+          <button className={formatState.bold ? "is-active" : ""} aria-pressed={formatState.bold} onPointerDown={keepEditorSelection} onMouseDown={keepEditorSelection} onClick={() => command("bold")} aria-label="Bold"><Bold size={19}/></button>
           <button className={formatState.underline ? "is-active" : ""} aria-pressed={formatState.underline} onMouseDown={e => e.preventDefault()} onClick={() => command("underline")} aria-label="Underline"><Underline size={18}/></button>
           <button className={formatState.ul ? "is-active" : ""} aria-pressed={formatState.ul} onMouseDown={e => e.preventDefault()} onClick={() => command("insertUnorderedList")} aria-label="Bulleted list"><List size={19}/></button>
           <button className={formatState.ol ? "is-active" : ""} aria-pressed={formatState.ol} onMouseDown={e => e.preventDefault()} onClick={() => command("insertOrderedList")} aria-label="Numbered list"><ListOrdered size={19}/></button>
