@@ -49,6 +49,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
   const [html, setHtml] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [fontMenu, setFontMenu] = useState(false);
+  const [formatState, setFormatState] = useState({ bold: false, underline: false, ul: false, ol: false });
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -93,12 +94,21 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     if (error) setMessage(error.message);
     else { setCurrent(null); setEditing(false); setMenuOpen(false); await load(); }
   };
+  const syncFormatState = () => {
+    setFormatState({ bold: document.queryCommandState("bold"), underline: document.queryCommandState("underline"), ul: document.queryCommandState("insertUnorderedList"), ol: document.queryCommandState("insertOrderedList") });
+  };
+  useEffect(() => {
+    const update = () => { if (editing && editorRef.current && document.activeElement === editorRef.current) syncFormatState(); };
+    document.addEventListener("selectionchange", update);
+    return () => document.removeEventListener("selectionchange", update);
+  }, [editing]);
   const command = (name: string, value?: string) => {
     editorRef.current?.focus();
     document.execCommand(name, false, value);
     setHtml(editorRef.current?.innerHTML || "");
+    syncFormatState();
   };
-  const visible = notes.filter(n => (n.title + " " + n.content_html.replace(/<[^>]*>/g, " ")).toLowerCase().includes(search.toLowerCase()));
+  const visible = notes.filter(n => n.title.toLowerCase().includes(search.toLowerCase()));
   const dateText = (value: string) => new Intl.DateTimeFormat(so ? "so" : "en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
   const preview = (value: string) => value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() || (so ? "Qoraal madhan" : "No additional text");
 
@@ -107,19 +117,18 @@ export default function NotesPage({ userId, lang, dark }: Props) {
       <div className="notes-editor-header">
         <button className="notes-round-button" onClick={cancel} aria-label={so ? "Dib u noqo" : "Back"}><ArrowLeft size={22}/></button>
         <div className="notes-header-actions">
-          <button className="notes-round-button" onClick={() => setMenuOpen(v => !v)} aria-label="More options"><MoreHorizontal size={22}/></button>
           <button className="notes-save-button" onClick={() => void save()} disabled={busy} aria-label={so ? "Kaydi" : "Save"}>{busy ? "…" : <Check size={25}/>}</button>
         </div>
       </div>
       <input className="notes-title-input" value={title} onChange={e => setTitle(e.target.value)} placeholder={so ? "Cinwaanka" : "Title"} maxLength={160}/>
-      <div ref={editorRef} className="notes-rich-editor" contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => setHtml(editorRef.current?.innerHTML || "")} />
+      <div ref={editorRef} className="notes-rich-editor" contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => { setHtml(editorRef.current?.innerHTML || ""); syncFormatState(); }} />
       <div className="notes-toolbar" role="toolbar" aria-label="Text formatting">
         <div className="notes-toolbar-scroll">
           <button onMouseDown={e => e.preventDefault()} onClick={() => setFontMenu(v => !v)} aria-label="Font size"><span className="notes-aa">Aa</span><ChevronDown size={13}/></button>
-          <button onMouseDown={e => e.preventDefault()} onClick={() => command("bold")} aria-label="Bold"><Bold size={19}/></button>
-          <button onMouseDown={e => e.preventDefault()} onClick={() => command("underline")} aria-label="Underline"><Underline size={18}/></button>
-          <button onMouseDown={e => e.preventDefault()} onClick={() => command("insertUnorderedList")} aria-label="Bulleted list"><List size={19}/></button>
-          <button onMouseDown={e => e.preventDefault()} onClick={() => command("insertOrderedList")} aria-label="Numbered list"><ListOrdered size={19}/></button>
+          <button className={formatState.bold ? "is-active" : ""} aria-pressed={formatState.bold} onMouseDown={e => e.preventDefault()} onClick={() => command("bold")} aria-label="Bold"><Bold size={19}/></button>
+          <button className={formatState.underline ? "is-active" : ""} aria-pressed={formatState.underline} onMouseDown={e => e.preventDefault()} onClick={() => command("underline")} aria-label="Underline"><Underline size={18}/></button>
+          <button className={formatState.ul ? "is-active" : ""} aria-pressed={formatState.ul} onMouseDown={e => e.preventDefault()} onClick={() => command("insertUnorderedList")} aria-label="Bulleted list"><List size={19}/></button>
+          <button className={formatState.ol ? "is-active" : ""} aria-pressed={formatState.ol} onMouseDown={e => e.preventDefault()} onClick={() => command("insertOrderedList")} aria-label="Numbered list"><ListOrdered size={19}/></button>
           <label className="notes-color-control" aria-label="Font color"><Palette size={18}/><input type="color" defaultValue="#17251d" onChange={e => command("foreColor", e.target.value)}/></label>
           <button onMouseDown={e => e.preventDefault()} onClick={() => command("insertHorizontalRule")} aria-label="Insert line"><span className="notes-line-icon">—</span></button>
         </div>
@@ -127,7 +136,6 @@ export default function NotesPage({ userId, lang, dark }: Props) {
       {fontMenu && <div className="notes-font-menu">
         {[["3", so ? "Yar" : "Small"], ["4", so ? "Dhexdhexaad" : "Medium"], ["5", so ? "Weyn" : "Large"]].map(([size, label]) => <button key={size} onMouseDown={e => e.preventDefault()} onClick={() => { command("fontSize", size); setFontMenu(false); }}>{label}</button>)}
       </div>}
-      <div className="notes-edit-footer"><button className="notes-cancel-button" onClick={cancel}>{so ? "Cancel" : "Cancel"}</button><button className="notes-save-text" onClick={() => void save()} disabled={busy}><Save size={16}/>{so ? "Kaydi" : "Save"}</button></div>
     </> : current ? <>
       <div className="notes-view-header">
         <button className="notes-round-button" onClick={() => setCurrent(null)} aria-label={so ? "Dib ugu noqo qoraallada" : "Back to notes"}><ArrowLeft size={22}/></button>
@@ -147,8 +155,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
       <label className="notes-search"><FileText size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={so ? "Raadi qoraal" : "Search"}/></label>
       {message && <p className="notes-message">{message}</p>}
       {loading ? <div className="notes-empty">{so ? "Sug..." : "Loading notes…"}</div> : !visible.length ? <div className="notes-empty"><FileText size={27}/><b>{search ? (so ? "Waxba lama helin" : "No notes found") : (so ? "Weli qoraal ma lihid" : "No notes yet")}</b><span>{so ? "Abuur qoraalkaaga koowaad." : "Create your first note."}</span></div> :
-        <div className="notes-list">{visible.map(note => <button className="notes-list-item" key={note.id} onClick={() => openNote(note)}><b>{note.title}</b><span><time>{dateText(note.updated_at || note.created_at)}</time><span>{preview(note.content_html)}</span></span></button>)}</div>}
-      <button className="notes-floating-create" onClick={beginNew} aria-label={so ? "Qoraal cusub" : "New note"}><Pencil size={20}/></button>
+        <div className="notes-list">{visible.map(note => <button className="notes-list-item" key={note.id} onClick={() => openNote(note)}><b>{note.title}</b><span><time>{dateText(note.created_at)}</time></span></button>)}</div>}
     </>}
     {message && editing && <p className="notes-message notes-editor-message">{message}</p>}
   </section>;
