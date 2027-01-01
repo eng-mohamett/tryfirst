@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Bold, Check, ChevronDown, Circle, FileText, List, ListOrdered, MoreHorizontal, Palette, Pencil, Plus, Save, Trash2, Underline, X } from "lucide-react";
+import { ArrowLeft, Bold, Check, ChevronDown, Circle, FileText, List, ListOrdered, MoreHorizontal, Palette, Pencil, Trash2, Underline, X } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 
 type Note = { id: string; user_id: string; title: string; content_html: string; created_at: string; updated_at: string };
@@ -110,7 +110,6 @@ export default function NotesPage({ userId, lang, dark }: Props) {
   };
   const visible = notes.filter(n => n.title.toLowerCase().includes(search.toLowerCase()));
   const dateText = (value: string) => new Intl.DateTimeFormat(so ? "so" : "en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
-  const preview = (value: string) => value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() || (so ? "Qoraal madhan" : "No additional text");
 
   return <section className="notes-page">
     {editing ? <>
@@ -151,7 +150,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
         <div className="notes-rendered-content" dangerouslySetInnerHTML={{ __html: safeHtml(current.content_html || "") }}/>
       </article>
     </> : <>
-      <div className="notes-list-heading"><div><h1>{so ? "Notes" : "Notes"}</h1><p>{notes.length} {so ? "qoraal" : notes.length === 1 ? "note" : "notes"}</p></div><button className="notes-create-button" onClick={beginNew}><Plus size={17}/>{so ? "Create Note" : "Create Note"}</button></div>
+      <div className="notes-list-heading"><div><h1>{so ? "Notes" : "Notes"}</h1><p>{notes.length} {so ? "qoraal" : notes.length === 1 ? "note" : "notes"}</p></div><button className="notes-create-button" onClick={beginNew}><Pencil size={16}/>{so ? "Create Note" : "Create Note"}</button></div>
       <label className="notes-search"><FileText size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={so ? "Raadi qoraal" : "Search"}/></label>
       {message && <p className="notes-message">{message}</p>}
       {loading ? <div className="notes-empty">{so ? "Sug..." : "Loading notes…"}</div> : !visible.length ? <div className="notes-empty"><FileText size={27}/><b>{search ? (so ? "Waxba lama helin" : "No notes found") : (so ? "Weli qoraal ma lihid" : "No notes yet")}</b><span>{so ? "Abuur qoraalkaaga koowaad." : "Create your first note."}</span></div> :
