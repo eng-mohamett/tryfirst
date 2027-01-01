@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { ArrowLeft, Bold, Check, ChevronDown, Circle, FileText, List, ListOrdered, MoreHorizontal, Palette, Pencil, Trash2, Underline, X } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 
@@ -144,7 +144,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
           <button className={formatState.underline ? "is-active" : ""} aria-pressed={formatState.underline} onMouseDown={e => e.preventDefault()} onClick={() => command("underline")} aria-label="Underline"><Underline size={18}/></button>
           <button className={formatState.ul ? "is-active" : ""} aria-pressed={formatState.ul} onMouseDown={e => e.preventDefault()} onClick={() => command("insertUnorderedList")} aria-label="Bulleted list"><List size={19}/></button>
           <button className={formatState.ol ? "is-active" : ""} aria-pressed={formatState.ol} onMouseDown={e => e.preventDefault()} onClick={() => command("insertOrderedList")} aria-label="Numbered list"><ListOrdered size={19}/></button>
-          <label className="notes-color-control" aria-label="Font color"><Palette size={18}/><input type="color" defaultValue="#17251d" onPointerDown={e => e.preventDefault()} onChange={e => command("foreColor", e.target.value)}/></label>
+          <label className="notes-color-control" aria-label="Font color" onPointerDown={keepEditorSelection} onMouseDown={keepEditorSelection}><Palette size={18}/><input type="color" defaultValue="#17251d" onPointerDown={e => e.preventDefault()} onChange={e => command("foreColor", e.target.value)}/></label>
           <button onMouseDown={e => e.preventDefault()} onClick={() => command("insertHorizontalRule")} aria-label="Insert line"><span className="notes-line-icon">—</span></button>
         </div>
       </div>
