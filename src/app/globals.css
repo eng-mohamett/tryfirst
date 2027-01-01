@@ -481,3 +481,18 @@ html {
     scroll-padding-bottom: 150px;
   }
 }
+
+
+/* Final iPhone Notes toolbar placement:
+   - keyboard open: 6px higher than the previous position
+   - keyboard closed: dock above the app's bottom navigation, never behind it */
+@media (max-width: 680px) {
+  .notes-toolbar {
+    top: auto;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .notes-toolbar.keyboard-open {
+    top: var(--notes-toolbar-top);
+    bottom: auto;
+  }
+}
