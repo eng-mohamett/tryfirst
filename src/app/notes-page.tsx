@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft, Bold, Check, ChevronDown, Circle, FileText, List, ListOrdered, MoreHorizontal, Pencil, Trash2, Underline, X } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 
@@ -104,10 +104,11 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     document.addEventListener("selectionchange", update);
     return () => document.removeEventListener("selectionchange", update);
   }, [editing]);
-  const keepEditorSelection = (event: ReactPointerEvent | ReactMouseEvent) => {
+  const captureEditorSelection = (_event: ReactPointerEvent) => {
     const selection = window.getSelection();
-    if (selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) savedRangeRef.current = selection.getRangeAt(0).cloneRange();
-    event.preventDefault();
+    if (selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) {
+      savedRangeRef.current = selection.getRangeAt(0).cloneRange();
+    }
   };
   const command = (name: string, value?: string) => {
     const editor = editorRef.current;
@@ -151,7 +152,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
       <div ref={editorRef} className="notes-rich-editor" contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => { setHtml(editorRef.current?.innerHTML || ""); syncFormatState(); }} onMouseUp={syncFormatState} />
       <div className={`notes-toolbar${keyboardInset > 0 ? " keyboard-open" : ""}`} style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} role="toolbar" aria-label="Text formatting">
         <div className="notes-toolbar-scroll">
-          <button onPointerDown={keepEditorSelection} onMouseDown={keepEditorSelection} onClick={() => setFontMenu(v => !v)} aria-label="Font size"><span className="notes-aa">Aa</span><ChevronDown size={13}/></button>
+          <button onPointerDown={captureEditorSelection} onClick={() => setFontMenu(v => !v)} aria-label="Font size"><span className="notes-aa">Aa</span><ChevronDown size={13}/></button>
           <button className={formatState.bold ? "is-active" : ""} aria-pressed={formatState.bold} onPointerDown={keepEditorSelection} onMouseDown={keepEditorSelection} onClick={() => command("bold")} aria-label="Bold"><Bold size={19}/></button>
           <button className={formatState.underline ? "is-active" : ""} aria-pressed={formatState.underline} onPointerDown={keepEditorSelection} onMouseDown={keepEditorSelection} onClick={() => command("underline")} aria-label="Underline"><Underline size={18}/></button>
           <button className={formatState.ul ? "is-active" : ""} aria-pressed={formatState.ul} onPointerDown={keepEditorSelection} onMouseDown={keepEditorSelection} onClick={() => command("insertUnorderedList")} aria-label="Bulleted list"><List size={19}/></button>
@@ -160,7 +161,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
         </div>
       </div>
       {fontMenu && <div className="notes-font-menu">
-        {[["3", so ? "Yar" : "Small"], ["4", so ? "Dhexdhexaad" : "Medium"], ["5", so ? "Weyn" : "Large"]].map(([size, label]) => <button key={size} onPointerDown={keepEditorSelection} onMouseDown={keepEditorSelection} onClick={() => { command("fontSize", size); setFontMenu(false); }}>{label}</button>)}
+        {[["3", "A1 · 100%"], ["4", "A2 · 125%"], ["5", "A3 · 150%"]].map(([size, label]) => <button key={size} onPointerDown={keepEditorSelection} onMouseDown={keepEditorSelection} onClick={() => { command("fontSize", size); setFontMenu(false); }}>{label}</button>)}
       </div>}
     </> : current ? <>
       <div className="notes-view-header">
