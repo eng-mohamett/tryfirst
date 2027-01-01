@@ -375,3 +375,29 @@ html {
  .notes-toolbar{bottom:calc(var(--notes-keyboard-inset, 0px) + 12px + env(safe-area-inset-bottom));width:calc(100% - 30px);border-radius:22px}
  .notes-toolbar-scroll{gap:6px}
 }
+
+
+/* Notes: consistent 100% reading/editing size and simple A1-A3 scale. */
+.notes-rich-editor,
+.notes-rendered-content {
+  font-size: 100%;
+  line-height: 1.65;
+}
+.notes-rich-editor font[size="3"],
+.notes-rendered-content font[size="3"] { font-size: 100% !important; }
+.notes-rich-editor font[size="4"],
+.notes-rendered-content font[size="4"] { font-size: 125% !important; }
+.notes-rich-editor font[size="5"],
+.notes-rendered-content font[size="5"] { font-size: 150% !important; }
+.notes-toolbar button {
+  flex: 0 0 auto;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+.notes-toolbar button:focus-visible {
+  outline: 2px solid #8CE5AD;
+  outline-offset: 2px;
+}
+.notes-toolbar-scroll { overscroll-behavior-x: contain; }
+.notes-font-menu button { min-height: 40px; font-weight: 700; white-space: nowrap; }
