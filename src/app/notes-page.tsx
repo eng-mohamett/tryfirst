@@ -105,6 +105,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     document.addEventListener("selectionchange", update);
     return () => document.removeEventListener("selectionchange", update);
   }, [editing]);
+  const keepEditorSelection = (event: ReactPointerEvent | ReactMouseEvent) => event.preventDefault();
   const command = (name: string, value?: string) => {
     // Keep the current caret/selection; refocusing the editor here reopens the iOS keyboard.
     document.execCommand(name, false, value);
