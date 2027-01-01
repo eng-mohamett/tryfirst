@@ -9,6 +9,11 @@ type Note = { id: string; user_id: string; title: string; content_html: string; 
 type Props = { userId: string; lang: "so" | "en"; dark: boolean };
 const supabase = getSupabase();
 
+// Keep a per-user in-memory cache so returning to Notes is instant.
+// A background refresh still checks Supabase for changes.
+const notesCache = new Map<string, Note[]>();
+const notesRequests = new Map<string, Promise<{ data: Note[] | null; error: { message: string } | null }>>();
+
 function safeHtml(input: string) {
   if (typeof window === "undefined") return input;
   const doc = new DOMParser().parseFromString(input, "text/html");
@@ -42,8 +47,8 @@ function safeHtml(input: string) {
 
 export default function NotesPage({ userId, lang, dark }: Props) {
   const so = lang === "so";
-  const [notes, setNotes] = useState<Note[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [notes, setNotes] = useState<Note[]>(() => notesCache.get(userId) || []);
+  const [loading, setLoading] = useState(() => !notesCache.has(userId));
   const [editing, setEditing] = useState(false);
   const [current, setCurrent] = useState<Note | null>(null);
   const [title, setTitle] = useState("");
@@ -60,12 +65,44 @@ export default function NotesPage({ userId, lang, dark }: Props) {
 
   const load = useCallback(async () => {
     if (!supabase) { setMessage("Notes service is unavailable."); setLoading(false); return; }
-    const { data, error } = await supabase.from("notes").select("id,user_id,title,content_html,created_at,updated_at").eq("user_id", userId).order("updated_at", { ascending: false });
-    if (error) setMessage(error.message); else setNotes((data || []) as Note[]);
-    setLoading(false);
+    // Reuse an in-flight request when the page mounts more than once quickly.
+    let request = notesRequests.get(userId);
+    if (!request) {
+      request = supabase.from("notes")
+        .select("id,user_id,title,content_html,created_at,updated_at")
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false })
+        .then(({ data, error }) => ({ data: (data || null) as Note[] | null, error: error ? { message: error.message } : null }));
+      notesRequests.set(userId, request);
+    }
+    try {
+      const { data, error } = await request;
+      if (error) setMessage(error.message);
+      else {
+        const fresh = data || [];
+        notesCache.set(userId, fresh);
+        setNotes(fresh);
+        setMessage("");
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not load notes. Check your connection.");
+    } finally {
+      if (notesRequests.get(userId) === request) notesRequests.delete(userId);
+      setLoading(false);
+    }
   }, [userId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    // Show cached notes immediately, then refresh quietly in the background.
+    const cached = notesCache.get(userId);
+    if (cached) {
+      setNotes(cached);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+    void load();
+  }, [load, userId]);
   useEffect(() => {
     if (editing && editorRef.current) editorRef.current.innerHTML = html;
   }, [editing, current?.id]);
@@ -86,6 +123,13 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     if (result.error) setMessage(result.error.message);
     else {
       const saved = result.data as Note;
+      const cached = notesCache.get(userId);
+      if (cached) {
+        const updated = [saved, ...cached.filter(note => note.id !== saved.id)]
+          .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
+        notesCache.set(userId, updated);
+        setNotes(updated);
+      }
       savedRangeRef.current = null; setSelectedFontSize(null); setFormatState({ bold: false, underline: false, ul: false, ol: false }); setCurrent(saved); setTitle(saved.title); setHtml(saved.content_html); setEditing(false);
       await load();
     }
@@ -95,7 +139,13 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     if (!current || !supabase || !window.confirm(so ? "Ma tirtiraysaa qoraalkan?" : "Delete this note?")) return;
     const { error } = await supabase.from("notes").delete().eq("id", current.id).eq("user_id", userId);
     if (error) setMessage(error.message);
-    else { setCurrent(null); setEditing(false); setMenuOpen(false); await load(); }
+    else {
+      const updated = (notesCache.get(userId) || notes).filter(note => note.id !== current.id);
+      notesCache.set(userId, updated);
+      setNotes(updated);
+      setCurrent(null); setEditing(false); setMenuOpen(false);
+      await load();
+    }
   };
   const syncFormatState = () => {
     setFormatState({ bold: document.queryCommandState("bold"), underline: document.queryCommandState("underline"), ul: document.queryCommandState("insertUnorderedList"), ol: document.queryCommandState("insertOrderedList") });
