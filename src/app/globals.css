@@ -401,3 +401,37 @@ html {
 }
 .notes-toolbar-scroll { overscroll-behavior-x: contain; }
 .notes-font-menu button { min-height: 40px; font-weight: 700; white-space: nowrap; }
+
+
+/* Notes toolbar: compact size presets and readable note descriptions. */
+.notes-toolbar .notes-size-label {
+  flex: 0 0 auto;
+  padding: 0 3px 0 5px;
+  color: rgba(255,255,255,.68);
+  font-size: 12px;
+  font-weight: 650;
+}
+.notes-toolbar button.notes-size-button {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 9px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 750;
+}
+.notes-list-description {
+  width: 100%;
+  margin: 1px 0 2px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 450;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.notes-list-item > span { font-size: 14px; }
+.notes-rich-editor, .notes-rendered-content { font-size: 19px; }
