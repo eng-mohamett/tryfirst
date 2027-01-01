@@ -12,7 +12,8 @@ const supabase = getSupabase();
 // Keep a per-user in-memory cache so returning to Notes is instant.
 // A background refresh still checks Supabase for changes.
 const notesCache = new Map<string, Note[]>();
-const notesRequests = new Map<string, Promise<{ data: Note[] | null; error: { message: string } | null }>>();
+type NotesResult = { data: Note[] | null; error: { message: string } | null };
+const notesRequests = new Map<string, PromiseLike<NotesResult>>();
 
 function safeHtml(input: string) {
   if (typeof window === "undefined") return input;
@@ -66,14 +67,18 @@ export default function NotesPage({ userId, lang, dark }: Props) {
   const load = useCallback(async () => {
     if (!supabase) { setMessage("Notes service is unavailable."); setLoading(false); return; }
     // Reuse an in-flight request when the page mounts more than once quickly.
-    let request = notesRequests.get(userId);
-    if (!request) {
-      request = supabase.from("notes")
+    let request: PromiseLike<NotesResult>;
+    const existingRequest = notesRequests.get(userId);
+    if (existingRequest) {
+      request = existingRequest;
+    } else {
+      const newRequest = supabase.from("notes")
         .select("id,user_id,title,content_html,created_at,updated_at")
         .eq("user_id", userId)
         .order("updated_at", { ascending: false })
         .then(({ data, error }) => ({ data: (data || null) as Note[] | null, error: error ? { message: error.message } : null }));
-      notesRequests.set(userId, request);
+      request = newRequest;
+      notesRequests.set(userId, newRequest);
     }
     try {
       const { data, error } = await request;
