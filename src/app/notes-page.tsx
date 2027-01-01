@@ -151,7 +151,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
         </div>
       </div>
       <input className="notes-title-input" value={title} onChange={e => setTitle(e.target.value)} placeholder={so ? "Cinwaanka" : "Title"} maxLength={160}/>
-      <div ref={editorRef} className="notes-rich-editor" contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => { setHtml(editorRef.current?.innerHTML || ""); syncFormatState(); }} onMouseUp={syncFormatState} />
+      <div ref={editorRef} className="notes-rich-editor" style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => { setHtml(editorRef.current?.innerHTML || ""); syncFormatState(); }} onMouseUp={syncFormatState} />
       {typeof document !== "undefined" ? createPortal(
 <div className={`notes-toolbar${keyboardInset > 0 ? " keyboard-open" : ""}`} style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} role="toolbar" aria-label="Text formatting">
   <div className="notes-toolbar-scroll">
