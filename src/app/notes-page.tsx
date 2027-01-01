@@ -50,6 +50,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [fontMenu, setFontMenu] = useState(false);
   const [formatState, setFormatState] = useState({ bold: false, underline: false, ul: false, ol: false });
+  const [keyboardInset, setKeyboardInset] = useState(0);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -103,11 +104,24 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     return () => document.removeEventListener("selectionchange", update);
   }, [editing]);
   const command = (name: string, value?: string) => {
-    editorRef.current?.focus();
+    // Keep the current caret/selection; refocusing the editor here reopens the iOS keyboard.
     document.execCommand(name, false, value);
     setHtml(editorRef.current?.innerHTML || "");
     syncFormatState();
   };
+  useEffect(() => {
+    if (!editing || typeof window === "undefined" || !window.visualViewport) { setKeyboardInset(0); return; }
+    const viewport = window.visualViewport;
+    const update = () => {
+      const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      setKeyboardInset(inset > 100 ? inset : 0);
+    };
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => { viewport.removeEventListener("resize", update); viewport.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+  }, [editing]);
   const visible = notes.filter(n => n.title.toLowerCase().includes(search.toLowerCase()));
   const dateText = (value: string) => new Intl.DateTimeFormat(so ? "so" : "en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
 
@@ -121,14 +135,14 @@ export default function NotesPage({ userId, lang, dark }: Props) {
       </div>
       <input className="notes-title-input" value={title} onChange={e => setTitle(e.target.value)} placeholder={so ? "Cinwaanka" : "Title"} maxLength={160}/>
       <div ref={editorRef} className="notes-rich-editor" contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => { setHtml(editorRef.current?.innerHTML || ""); syncFormatState(); }} />
-      <div className="notes-toolbar" role="toolbar" aria-label="Text formatting">
+      <div className={`notes-toolbar${keyboardInset > 0 ? " keyboard-open" : ""}`} style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} role="toolbar" aria-label="Text formatting">
         <div className="notes-toolbar-scroll">
-          <button onMouseDown={e => e.preventDefault()} onClick={() => setFontMenu(v => !v)} aria-label="Font size"><span className="notes-aa">Aa</span><ChevronDown size={13}/></button>
+          <button onPointerDown={e => e.preventDefault()} onClick={() => setFontMenu(v => !v)} aria-label="Font size"><span className="notes-aa">Aa</span><ChevronDown size={13}/></button>
           <button className={formatState.bold ? "is-active" : ""} aria-pressed={formatState.bold} onMouseDown={e => e.preventDefault()} onClick={() => command("bold")} aria-label="Bold"><Bold size={19}/></button>
           <button className={formatState.underline ? "is-active" : ""} aria-pressed={formatState.underline} onMouseDown={e => e.preventDefault()} onClick={() => command("underline")} aria-label="Underline"><Underline size={18}/></button>
           <button className={formatState.ul ? "is-active" : ""} aria-pressed={formatState.ul} onMouseDown={e => e.preventDefault()} onClick={() => command("insertUnorderedList")} aria-label="Bulleted list"><List size={19}/></button>
           <button className={formatState.ol ? "is-active" : ""} aria-pressed={formatState.ol} onMouseDown={e => e.preventDefault()} onClick={() => command("insertOrderedList")} aria-label="Numbered list"><ListOrdered size={19}/></button>
-          <label className="notes-color-control" aria-label="Font color"><Palette size={18}/><input type="color" defaultValue="#17251d" onChange={e => command("foreColor", e.target.value)}/></label>
+          <label className="notes-color-control" aria-label="Font color"><Palette size={18}/><input type="color" defaultValue="#17251d" onPointerDown={e => e.preventDefault()} onChange={e => command("foreColor", e.target.value)}/></label>
           <button onMouseDown={e => e.preventDefault()} onClick={() => command("insertHorizontalRule")} aria-label="Insert line"><span className="notes-line-icon">—</span></button>
         </div>
       </div>
