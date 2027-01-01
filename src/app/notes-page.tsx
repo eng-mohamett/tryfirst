@@ -49,6 +49,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
   const [html, setHtml] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [formatState, setFormatState] = useState({ bold: false, underline: false, ul: false, ol: false });
+  const [selectedFontSize, setSelectedFontSize] = useState<string | null>(null);
   const [keyboardInset, setKeyboardInset] = useState(0);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
@@ -68,9 +69,9 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     if (editing && editorRef.current) editorRef.current.innerHTML = html;
   }, [editing, current?.id]);
 
-  const beginNew = () => { savedRangeRef.current = null; setFormatState({ bold: false, underline: false, ul: false, ol: false }); setCurrent(null); setTitle(""); setHtml(""); setEditing(true); setMenuOpen(false); };
+  const beginNew = () => { savedRangeRef.current = null; setSelectedFontSize(null); setFormatState({ bold: false, underline: false, ul: false, ol: false }); setCurrent(null); setTitle(""); setHtml(""); setEditing(true); setMenuOpen(false); };
   const openNote = (note: Note) => { setCurrent(note); setTitle(note.title); setHtml(note.content_html || ""); setEditing(false); setMenuOpen(false); };
-  const editNote = () => { if (!current) return; savedRangeRef.current = null; setFormatState({ bold: false, underline: false, ul: false, ol: false }); setHtml(current.content_html || ""); setTitle(current.title); setEditing(true); setMenuOpen(false); };
+  const editNote = () => { if (!current) return; savedRangeRef.current = null; setSelectedFontSize(null); setFormatState({ bold: false, underline: false, ul: false, ol: false }); setHtml(current.content_html || ""); setTitle(current.title); setEditing(true); setMenuOpen(false); };
   const cancel = () => { setEditing(false); setCurrent(null); setMenuOpen(false); };
   const save = async () => {
     if (!supabase || busy) return;
@@ -84,7 +85,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     if (result.error) setMessage(result.error.message);
     else {
       const saved = result.data as Note;
-      savedRangeRef.current = null; setFormatState({ bold: false, underline: false, ul: false, ol: false }); setCurrent(saved); setTitle(saved.title); setHtml(saved.content_html); setEditing(false);
+      savedRangeRef.current = null; setSelectedFontSize(null); setFormatState({ bold: false, underline: false, ul: false, ol: false }); setCurrent(saved); setTitle(saved.title); setHtml(saved.content_html); setEditing(false);
       await load();
     }
     setBusy(false);
@@ -151,10 +152,10 @@ export default function NotesPage({ userId, lang, dark }: Props) {
       <div ref={editorRef} className="notes-rich-editor" contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => { setHtml(editorRef.current?.innerHTML || ""); syncFormatState(); }} onMouseUp={syncFormatState} />
       <div className={`notes-toolbar${keyboardInset > 0 ? " keyboard-open" : ""}`} style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} role="toolbar" aria-label="Text formatting">
         <div className="notes-toolbar-scroll">
-          <span className="notes-size-label">Size</span>
-          <button className="notes-size-button" onPointerDown={captureEditorSelection} onClick={() => command("fontSize", "3")} aria-label="Font size A1">A1</button>
-          <button className="notes-size-button" onPointerDown={captureEditorSelection} onClick={() => command("fontSize", "4")} aria-label="Font size A2">A2</button>
-          <button className="notes-size-button" onPointerDown={captureEditorSelection} onClick={() => command("fontSize", "5")} aria-label="Font size A3">A3</button>
+          
+          <button className="notes-size-button" onPointerDown={captureEditorSelection} onClick={() => { command("fontSize", "3"); setSelectedFontSize("3"); }} aria-pressed={selectedFontSize === "3"} className={`notes-size-button${selectedFontSize === "3" ? " is-active" : ""}`} aria-label="Font size A1">A1</button>
+          <button className="notes-size-button" onPointerDown={captureEditorSelection} onClick={() => { command("fontSize", "4"); setSelectedFontSize("4"); }} aria-pressed={selectedFontSize === "4"} className={`notes-size-button${selectedFontSize === "4" ? " is-active" : ""}`} aria-label="Font size A2">A2</button>
+          <button className="notes-size-button" onPointerDown={captureEditorSelection} onClick={() => { command("fontSize", "5"); setSelectedFontSize("5"); }} aria-pressed={selectedFontSize === "5"} className={`notes-size-button${selectedFontSize === "5" ? " is-active" : ""}`} aria-label="Font size A3">A3</button>
           <button className={formatState.bold ? "is-active" : ""} aria-pressed={formatState.bold} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("bold")} aria-label="Bold"><Bold size={19}/></button>
           <button className={formatState.underline ? "is-active" : ""} aria-pressed={formatState.underline} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("underline")} aria-label="Underline"><Underline size={18}/></button>
           <button className={formatState.ul ? "is-active" : ""} aria-pressed={formatState.ul} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("insertUnorderedList")} aria-label="Bulleted list"><List size={19}/></button>
@@ -182,7 +183,7 @@ export default function NotesPage({ userId, lang, dark }: Props) {
       <label className="notes-search"><FileText size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={so ? "Raadi qoraal" : "Search"}/></label>
       {message && <p className="notes-message">{message}</p>}
       {loading ? <div className="notes-empty">{so ? "Sug..." : "Loading notes…"}</div> : !visible.length ? <div className="notes-empty"><FileText size={27}/><b>{search ? (so ? "Waxba lama helin" : "No notes found") : (so ? "Weli qoraal ma lihid" : "No notes yet")}</b><span>{so ? "Abuur qoraalkaaga koowaad." : "Create your first note."}</span></div> :
-        <div className="notes-list">{visible.map(note => <button className="notes-list-item" key={note.id} onClick={() => openNote(note)}><b>{note.title}</b><p className="notes-list-description">{(note.content_html || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim() || (so ? "Qoraal madhan" : "No description")}</p><span><time>{dateText(note.created_at)}</time></span></button>)}</div>}
+        <div className="notes-list">{visible.map(note => <button className="notes-list-item" key={note.id} onClick={() => openNote(note)}><b>{note.title}</b><span><time>{dateText(note.created_at)}</time></span></button>)}</div>}
     </>}
     {message && editing && <p className="notes-message notes-editor-message">{message}</p>}
   </section>;
