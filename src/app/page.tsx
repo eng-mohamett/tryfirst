@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabase, getSupabaseConfigError } from "@/lib/supabase";
 import { Activity, BarChart3, Check, CheckCircle2, Clock3, LogOut, Moon, Plus, Settings, Sun, Target, Trash2, X, Globe2, ArrowLeft, Pencil, Home, Leaf, FileText } from "lucide-react";
-import NotesPage from "./notes-page";
+import dynamic from "next/dynamic";
+const NotesPage = dynamic(() => import("./notes-page"), { ssr: false });
 
 type User={id:string;email?:string;name?:string};
 type Experiment={id:string;user_id:string;title:string;start_date:string;end_date:string;active_days?:number[];status:"active"|"completed"|"archived";created_at:string};
