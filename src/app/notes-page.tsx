@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
+import { createPortal } from "react-dom";
 import { ArrowLeft, Bold, Check, FileText, List, ListOrdered, MoreHorizontal, Pencil, Trash2, Underline } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 
@@ -129,13 +130,14 @@ export default function NotesPage({ userId, lang, dark }: Props) {
     if (!editing || typeof window === "undefined" || !window.visualViewport) { setKeyboardInset(0); return; }
     const viewport = window.visualViewport;
     const update = () => {
-      const inset = Math.max(0, window.innerHeight - viewport.height);
+      const inset = Math.max(0, window.innerHeight - (viewport.height + viewport.offsetTop));
       setKeyboardInset(inset > 100 ? inset : 0);
     };
     update();
     viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
     window.addEventListener("resize", update);
-    return () => { viewport.removeEventListener("resize", update); window.removeEventListener("resize", update); };
+    return () => { viewport.removeEventListener("resize", update); viewport.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
   }, [editing]);
   const visible = notes.filter(n => n.title.toLowerCase().includes(search.toLowerCase()));
   const dateText = (value: string) => new Intl.DateTimeFormat(so ? "so" : "en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
@@ -150,19 +152,21 @@ export default function NotesPage({ userId, lang, dark }: Props) {
       </div>
       <input className="notes-title-input" value={title} onChange={e => setTitle(e.target.value)} placeholder={so ? "Cinwaanka" : "Title"} maxLength={160}/>
       <div ref={editorRef} className="notes-rich-editor" contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => { setHtml(editorRef.current?.innerHTML || ""); syncFormatState(); }} onMouseUp={syncFormatState} />
-      <div className={`notes-toolbar${keyboardInset > 0 ? " keyboard-open" : ""}`} style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} role="toolbar" aria-label="Text formatting">
-        <div className="notes-toolbar-scroll">
-          
-          <button onPointerDown={captureEditorSelection} onClick={() => { command("fontSize", "3"); setSelectedFontSize("3"); }} aria-pressed={selectedFontSize === "3"} className={`notes-size-button${selectedFontSize === "3" ? " is-active" : ""}`} aria-label="Font size A1">A1</button>
-          <button onPointerDown={captureEditorSelection} onClick={() => { command("fontSize", "4"); setSelectedFontSize("4"); }} aria-pressed={selectedFontSize === "4"} className={`notes-size-button${selectedFontSize === "4" ? " is-active" : ""}`} aria-label="Font size A2">A2</button>
-          <button onPointerDown={captureEditorSelection} onClick={() => { command("fontSize", "5"); setSelectedFontSize("5"); }} aria-pressed={selectedFontSize === "5"} className={`notes-size-button${selectedFontSize === "5" ? " is-active" : ""}`} aria-label="Font size A3">A3</button>
-          <button className={formatState.bold ? "is-active" : ""} aria-pressed={formatState.bold} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("bold")} aria-label="Bold"><Bold size={19}/></button>
-          <button className={formatState.underline ? "is-active" : ""} aria-pressed={formatState.underline} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("underline")} aria-label="Underline"><Underline size={18}/></button>
-          <button className={formatState.ul ? "is-active" : ""} aria-pressed={formatState.ul} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("insertUnorderedList")} aria-label="Bulleted list"><List size={19}/></button>
-          <button className={formatState.ol ? "is-active" : ""} aria-pressed={formatState.ol} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("insertOrderedList")} aria-label="Numbered list"><ListOrdered size={19}/></button>
-          <button onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("insertHorizontalRule")} aria-label="Insert line"><span className="notes-line-icon">—</span></button>
-        </div>
-      </div>
+      {typeof document !== "undefined" ? createPortal(
+<div className={`notes-toolbar${keyboardInset > 0 ? " keyboard-open" : ""}`} style={{ "--notes-keyboard-inset": `${keyboardInset}px` } as React.CSSProperties} role="toolbar" aria-label="Text formatting">
+  <div className="notes-toolbar-scroll">
+    
+    <button onPointerDown={captureEditorSelection} onClick={() => { command("fontSize", "3"); setSelectedFontSize("3"); }} aria-pressed={selectedFontSize === "3"} className={`notes-size-button${selectedFontSize === "3" ? " is-active" : ""}`} aria-label="Font size A1">A1</button>
+    <button onPointerDown={captureEditorSelection} onClick={() => { command("fontSize", "4"); setSelectedFontSize("4"); }} aria-pressed={selectedFontSize === "4"} className={`notes-size-button${selectedFontSize === "4" ? " is-active" : ""}`} aria-label="Font size A2">A2</button>
+    <button onPointerDown={captureEditorSelection} onClick={() => { command("fontSize", "5"); setSelectedFontSize("5"); }} aria-pressed={selectedFontSize === "5"} className={`notes-size-button${selectedFontSize === "5" ? " is-active" : ""}`} aria-label="Font size A3">A3</button>
+    <button className={formatState.bold ? "is-active" : ""} aria-pressed={formatState.bold} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("bold")} aria-label="Bold"><Bold size={19}/></button>
+    <button className={formatState.underline ? "is-active" : ""} aria-pressed={formatState.underline} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("underline")} aria-label="Underline"><Underline size={18}/></button>
+    <button className={formatState.ul ? "is-active" : ""} aria-pressed={formatState.ul} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("insertUnorderedList")} aria-label="Bulleted list"><List size={19}/></button>
+    <button className={formatState.ol ? "is-active" : ""} aria-pressed={formatState.ol} onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("insertOrderedList")} aria-label="Numbered list"><ListOrdered size={19}/></button>
+    <button onPointerDown={captureEditorSelection} onMouseDown={captureEditorSelection} onClick={() => command("insertHorizontalRule")} aria-label="Insert line"><span className="notes-line-icon">—</span></button>
+  </div>
+</div>
+      , document.body) : null}
 
     </> : current ? <>
       <div className="notes-view-header">
