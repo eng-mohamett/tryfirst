@@ -1,0 +1,149 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, Bold, Check, ChevronDown, Circle, FileText, List, ListOrdered, MoreHorizontal, Palette, Pencil, Plus, Save, Trash2, Underline, X } from "lucide-react";
+import { getSupabase } from "@/lib/supabase";
+
+type Note = { id: string; user_id: string; title: string; content_html: string; created_at: string; updated_at: string };
+type Props = { userId: string; lang: "so" | "en"; dark: boolean };
+const supabase = getSupabase();
+
+function safeHtml(input: string) {
+  if (typeof window === "undefined") return input;
+  const doc = new DOMParser().parseFromString(input, "text/html");
+  const allowed = new Set(["P", "DIV", "BR", "B", "STRONG", "I", "EM", "U", "UL", "OL", "LI", "SPAN", "FONT", "HR"]);
+  const clean = (node: Node) => {
+    [...node.childNodes].forEach(child => {
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        const el = child as HTMLElement;
+        if (!allowed.has(el.tagName)) {
+          el.replaceWith(...[...el.childNodes]);
+          return;
+        }
+        [...el.attributes].forEach(attr => {
+          if (el.tagName === "SPAN" && attr.name === "style" && /^color:\s*(#[0-9a-f]{3,8}|rgb\([\d\s,%]+\))\s*;?$/i.test(attr.value)) return;
+          if (el.tagName === "FONT" && attr.name === "color" && /^#[0-9a-f]{3,8}$/i.test(attr.value)) return;
+          el.removeAttribute(attr.name);
+        });
+        clean(el);
+      } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
+    });
+  };
+  clean(doc.body);
+  return doc.body.innerHTML;
+}
+
+export default function NotesPage({ userId, lang, dark }: Props) {
+  const so = lang === "so";
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState(false);
+  const [current, setCurrent] = useState<Note | null>(null);
+  const [title, setTitle] = useState("");
+  const [html, setHtml] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [fontMenu, setFontMenu] = useState(false);
+  const [search, setSearch] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const editorRef = useRef<HTMLDivElement>(null);
+
+  const load = useCallback(async () => {
+    if (!supabase) { setMessage("Notes service is unavailable."); setLoading(false); return; }
+    const { data, error } = await supabase.from("notes").select("id,user_id,title,content_html,created_at,updated_at").eq("user_id", userId).order("updated_at", { ascending: false });
+    if (error) setMessage(error.message); else setNotes((data || []) as Note[]);
+    setLoading(false);
+  }, [userId]);
+
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (editing && editorRef.current) editorRef.current.innerHTML = html;
+  }, [editing, current?.id]);
+
+  const beginNew = () => { setCurrent(null); setTitle(""); setHtml(""); setEditing(true); setMenuOpen(false); };
+  const openNote = (note: Note) => { setCurrent(note); setTitle(note.title); setHtml(note.content_html || ""); setEditing(false); setMenuOpen(false); };
+  const editNote = () => { if (!current) return; setHtml(current.content_html || ""); setTitle(current.title); setEditing(true); setMenuOpen(false); };
+  const cancel = () => { setEditing(false); setCurrent(null); setMenuOpen(false); };
+  const save = async () => {
+    if (!supabase || busy) return;
+    const cleanTitle = title.trim() || (so ? "Qoraal aan cinwaan lahayn" : "Untitled Note");
+    const cleanContent = safeHtml(editorRef.current?.innerHTML || html);
+    setBusy(true); setMessage("");
+    const payload = { user_id: userId, title: cleanTitle, content_html: cleanContent };
+    const result = current
+      ? await supabase.from("notes").update(payload).eq("id", current.id).eq("user_id", userId).select().single()
+      : await supabase.from("notes").insert(payload).select().single();
+    if (result.error) setMessage(result.error.message);
+    else {
+      const saved = result.data as Note;
+      setCurrent(saved); setTitle(saved.title); setHtml(saved.content_html); setEditing(false);
+      await load();
+    }
+    setBusy(false);
+  };
+  const remove = async () => {
+    if (!current || !supabase || !window.confirm(so ? "Ma tirtiraysaa qoraalkan?" : "Delete this note?")) return;
+    const { error } = await supabase.from("notes").delete().eq("id", current.id).eq("user_id", userId);
+    if (error) setMessage(error.message);
+    else { setCurrent(null); setEditing(false); setMenuOpen(false); await load(); }
+  };
+  const command = (name: string, value?: string) => {
+    editorRef.current?.focus();
+    document.execCommand(name, false, value);
+    setHtml(editorRef.current?.innerHTML || "");
+  };
+  const visible = notes.filter(n => (n.title + " " + n.content_html.replace(/<[^>]*>/g, " ")).toLowerCase().includes(search.toLowerCase()));
+  const dateText = (value: string) => new Intl.DateTimeFormat(so ? "so" : "en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
+  const preview = (value: string) => value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() || (so ? "Qoraal madhan" : "No additional text");
+
+  return <section className="notes-page">
+    {editing ? <>
+      <div className="notes-editor-header">
+        <button className="notes-round-button" onClick={cancel} aria-label={so ? "Dib u noqo" : "Back"}><ArrowLeft size={22}/></button>
+        <div className="notes-header-actions">
+          <button className="notes-round-button" onClick={() => setMenuOpen(v => !v)} aria-label="More options"><MoreHorizontal size={22}/></button>
+          <button className="notes-save-button" onClick={() => void save()} disabled={busy} aria-label={so ? "Kaydi" : "Save"}>{busy ? "…" : <Check size={25}/>}</button>
+        </div>
+      </div>
+      <input className="notes-title-input" value={title} onChange={e => setTitle(e.target.value)} placeholder={so ? "Cinwaanka" : "Title"} maxLength={160}/>
+      <div ref={editorRef} className="notes-rich-editor" contentEditable suppressContentEditableWarning data-placeholder={so ? "Qoraalkaaga halkan ku qor..." : "Start writing..."} onInput={e => setHtml(e.currentTarget.innerHTML)} onKeyUp={() => setHtml(editorRef.current?.innerHTML || "")} />
+      <div className="notes-toolbar" role="toolbar" aria-label="Text formatting">
+        <div className="notes-toolbar-scroll">
+          <button onMouseDown={e => e.preventDefault()} onClick={() => setFontMenu(v => !v)} aria-label="Font size"><span className="notes-aa">Aa</span><ChevronDown size={13}/></button>
+          <button onMouseDown={e => e.preventDefault()} onClick={() => command("bold")} aria-label="Bold"><Bold size={19}/></button>
+          <button onMouseDown={e => e.preventDefault()} onClick={() => command("underline")} aria-label="Underline"><Underline size={18}/></button>
+          <button onMouseDown={e => e.preventDefault()} onClick={() => command("insertUnorderedList")} aria-label="Bulleted list"><List size={19}/></button>
+          <button onMouseDown={e => e.preventDefault()} onClick={() => command("insertOrderedList")} aria-label="Numbered list"><ListOrdered size={19}/></button>
+          <label className="notes-color-control" aria-label="Font color"><Palette size={18}/><input type="color" defaultValue="#17251d" onChange={e => command("foreColor", e.target.value)}/></label>
+          <button onMouseDown={e => e.preventDefault()} onClick={() => command("insertHorizontalRule")} aria-label="Insert line"><span className="notes-line-icon">—</span></button>
+        </div>
+      </div>
+      {fontMenu && <div className="notes-font-menu">
+        {[["3", so ? "Yar" : "Small"], ["4", so ? "Dhexdhexaad" : "Medium"], ["5", so ? "Weyn" : "Large"]].map(([size, label]) => <button key={size} onMouseDown={e => e.preventDefault()} onClick={() => { command("fontSize", size); setFontMenu(false); }}>{label}</button>)}
+      </div>}
+      <div className="notes-edit-footer"><button className="notes-cancel-button" onClick={cancel}>{so ? "Cancel" : "Cancel"}</button><button className="notes-save-text" onClick={() => void save()} disabled={busy}><Save size={16}/>{so ? "Kaydi" : "Save"}</button></div>
+    </> : current ? <>
+      <div className="notes-view-header">
+        <button className="notes-round-button" onClick={() => setCurrent(null)} aria-label={so ? "Dib ugu noqo qoraallada" : "Back to notes"}><ArrowLeft size={22}/></button>
+        <div className="notes-header-actions">
+          <div className="notes-menu-wrap"><button className="notes-round-button" onClick={() => setMenuOpen(v => !v)} aria-label="More options"><MoreHorizontal size={22}/></button>
+            {menuOpen && <div className="notes-popover"><button onClick={editNote}><Pencil size={15}/>{so ? "Wax ka beddel" : "Edit"}</button><button className="danger" onClick={() => void remove()}><Trash2 size={15}/>{so ? "Tirtir" : "Delete"}</button></div>}
+          </div>
+        </div>
+      </div>
+      <article className="notes-reading">
+        <h1>{current.title}</h1>
+        <p className="notes-meta">{so ? "La beddelay" : "Edited"} {dateText(current.updated_at || current.created_at)}</p>
+        <div className="notes-rendered-content" dangerouslySetInnerHTML={{ __html: safeHtml(current.content_html || "") }}/>
+      </article>
+    </> : <>
+      <div className="notes-list-heading"><div><h1>{so ? "Notes" : "Notes"}</h1><p>{notes.length} {so ? "qoraal" : notes.length === 1 ? "note" : "notes"}</p></div><button className="notes-create-button" onClick={beginNew}><Plus size={17}/>{so ? "Create Note" : "Create Note"}</button></div>
+      <label className="notes-search"><FileText size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={so ? "Raadi qoraal" : "Search"}/></label>
+      {message && <p className="notes-message">{message}</p>}
+      {loading ? <div className="notes-empty">{so ? "Sug..." : "Loading notes…"}</div> : !visible.length ? <div className="notes-empty"><FileText size={27}/><b>{search ? (so ? "Waxba lama helin" : "No notes found") : (so ? "Weli qoraal ma lihid" : "No notes yet")}</b><span>{so ? "Abuur qoraalkaaga koowaad." : "Create your first note."}</span></div> :
+        <div className="notes-list">{visible.map(note => <button className="notes-list-item" key={note.id} onClick={() => openNote(note)}><b>{note.title}</b><span><time>{dateText(note.updated_at || note.created_at)}</time><span>{preview(note.content_html)}</span></span></button>)}</div>}
+      <button className="notes-floating-create" onClick={beginNew} aria-label={so ? "Qoraal cusub" : "New note"}><Pencil size={20}/></button>
+    </>}
+    {message && editing && <p className="notes-message notes-editor-message">{message}</p>}
+  </section>;
+}
